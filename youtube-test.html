@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>夜の読書は、音楽の速度で — YouTube埋め込み版テスト</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #0d1020;
+    color: #ece7da;
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 18px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  header { text-align: center; padding: 2px 4px 14px; }
+  h1 {
+    margin: 0 0 8px;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    font-size: clamp(23px, 5.6vw, 32px);
+    font-weight: 600;
+    letter-spacing: .04em;
+    line-height: 1.45;
+  }
+  .sub { margin: 0; color: #a9a58f; font-size: 13px; line-height: 1.8; }
+  .sub a { color: #cfc9ae; padding: 6px 2px; }
+  .sub strong { color: #f2c14e; font-weight: 600; }
+
+  .playerWrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 200px;
+    background: #05060f;
+    border: 1px solid #2a2f4d;
+    border-radius: 14px;
+    overflow: hidden;
+    flex: none;
+  }
+  .playerWrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .playerFallback {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; gap: 10px;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 20px;
+    color: #a9a58f; font-size: 14px; line-height: 1.8;
+  }
+  .playerFallback a { color: #f2c14e; padding: 8px 4px; }
+
+  .controls {
+    display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+    padding: 14px 0 4px; flex: none;
+  }
+  button {
+    appearance: none;
+    border: 1px solid #3a4066;
+    background: transparent;
+    color: #ece7da;
+    border-radius: 999px;
+    padding: 10px 18px;
+    min-height: 40px;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button:active { transform: translateY(1px); }
+  button.primary { background: #f2c14e; border-color: #f2c14e; color: #231a02; padding: 10px 24px; }
+  button.on { background: #ece7da; color: #141830; border-color: #ece7da; }
+  button:disabled { opacity: .45; cursor: default; }
+
+  .progressWrap { margin: 6px 2px 0; height: 26px; display: flex; align-items: center; cursor: pointer; flex: none; }
+  .progress { position: relative; width: 100%; height: 5px; border-radius: 99px; background: #2a2f4d; }
+  .bar { position: absolute; inset: 0 auto 0 0; width: 0%; border-radius: 99px; background: #f2c14e; transition: width .2s linear; }
+  .dot {
+    position: absolute; top: 50%; width: 7px; height: 7px; border-radius: 50%;
+    background: #0d1020; border: 2px solid #8a7a45; transform: translate(-50%, -50%);
+  }
+  .meta {
+    display: flex; justify-content: space-between; gap: 12px;
+    color: #a9a58f; font-size: 12px; padding: 0 2px 6px;
+    font-variant-numeric: tabular-nums; flex: none;
+  }
+  .status {
+    min-height: 22px; text-align: center; font-size: 13px; line-height: 1.6;
+    color: #cfc9ae; padding: 0 8px 4px; flex: none;
+  }
+  .status:empty { min-height: 0; padding-bottom: 0; }
+  .status.error { color: #ff9d8a; }
+  .status.done { color: #f2c14e; }
+
+  .viewportWrap { position: relative; flex: 1; min-height: 180px; }
+  .viewport {
+    position: absolute; inset: 0;
+    overflow-y: auto;
+    padding: 0 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  }
+  .viewport::-webkit-scrollbar { display: none; }
+  .spacer { height: 14%; }
+  .spacer:last-child { height: 45%; }
+  article {
+    max-width: 620px; margin: 0 auto;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    font-size: 18px; line-height: 2.1;
+  }
+  article p {
+    margin: 0 0 1.7em;
+    opacity: .34;
+    transform: translateY(4px);
+    transition: opacity .9s ease, transform .9s ease;
+    cursor: pointer;
+  }
+  article p.past { opacity: .55; transform: none; }
+  article p.active { opacity: 1; transform: none; }
+  body.free article p, body.done article p { opacity: 1; transform: none; }
+  .returnBtn {
+    position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+    background: #ece7da; color: #141830; border-color: #ece7da;
+    box-shadow: 0 8px 28px rgba(0,0,0,.5);
+    display: none; white-space: nowrap; z-index: 2;
+  }
+  .returnBtn.show { display: block; }
+  footer {
+    flex: none; text-align: center; color: #7e7a66; font-size: 12px;
+    line-height: 1.8; padding: 10px 8px 4px;
+  }
+  footer a { color: #a9a58f; padding: 6px 2px; }
+  @media (max-width: 520px) {
+    main { padding: 12px 14px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    header { padding-bottom: 10px; }
+    h1 { font-size: 22px; margin-bottom: 5px; }
+    .sub { font-size: 12px; line-height: 1.65; }
+    .controls { padding-top: 10px; }
+    button { padding: 8px 14px; font-size: 13px; }
+    button.primary { padding: 8px 18px; }
+    article { font-size: 17px; }
+    footer { padding-top: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    article p, .bar { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>夜の読書は、音楽の速度で</h1>
+    <p class="sub">YouTube埋め込み版テスト ・ <a href="https://www.youtube.com/watch?v=7EuTPTVpuNI" target="_blank" rel="noopener">ClariS『コネクト』-reformare-</a><br>
+    曲の最初の<strong>96秒</strong>で、8段落を12秒ずつ読み進めます</p>
+  </header>
+
+  <div class="playerWrap" id="playerWrap">
+    <div id="player"></div>
+    <div class="playerFallback" id="playerFallback">
+      <span>プレーヤーを読み込んでいます…</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="primary" id="playBtn" disabled>▶ 音楽と一緒に読む</button>
+    <button type="button" id="restartBtn" disabled>最初から</button>
+    <button type="button" id="freeBtn">自分のペースで読む</button>
+  </div>
+
+  <div class="progressWrap" id="progressWrap" role="slider" aria-label="読書の進み具合（クリックで移動）" aria-valuemin="0" aria-valuemax="96" aria-valuenow="0" tabindex="0">
+    <div class="progress" id="progress"><div class="bar" id="bar"></div></div>
+  </div>
+  <div class="meta">
+    <span id="paraLabel">段落 – / 8</span>
+    <span id="timeLabel">0:00 / 1:36</span>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+
+  <div class="viewportWrap">
+    <div class="viewport" id="viewport">
+      <div class="spacer"></div>
+      <article id="article">
+        <p data-start="0">音楽が流れはじめると、文章にも呼吸が生まれる。急いで結論へ向かうのではなく、一行ごとに立ち止まり、言葉の余韻を味わう時間ができる。</p>
+        <p data-start="12">私たちは普段、情報を拾うために読む。見出しを追い、要点を探し、画面を速く滑らせていく。それは便利だけれど、少し息苦しい読み方でもある。</p>
+        <p data-start="24">けれど、音楽に合わせて読むと、視線は自然に緩やかになる。次の段落が光るまでの数秒が、考えを深めるための小さな休符になる。</p>
+        <p data-start="36">大切なのは、読者を縛ることではない。音楽は命令ではなく、道しるべだ。少し先を歩きながら、ときどき振り返って、ついてきているか確かめる。</p>
+        <p data-start="48">読みたい人は、先へ進んでもいい。立ち止まりたい人は、その場に留まってもいい。戻りたくなれば、音楽の流れている場所へ帰ってこられる。</p>
+        <p data-start="60">そんな自由があるからこそ、読者は安心してペースを預けられる。強制されない速度は、やがて自分の呼吸と重なっていく。</p>
+        <p data-start="72">記事の終わりが近づくと、音楽も静かになる。最後の一文を読み終える頃、画面の向こうに、少しだけ夜の静けさが残っている。</p>
+        <p data-start="84">読むことは、時間を過ごすことだ。その時間をどう流すかまで設計できたとき、ウェブの文章は、もう少し豊かになるのかもしれない。</p>
+      </article>
+      <div class="spacer"></div>
+    </div>
+    <button type="button" class="returnBtn" id="returnBtn">音楽の位置に戻る</button>
+  </div>
+
+  <footer>
+段落をタップすると、その段落の頭へ音楽が飛びます。途中で自分でスクロールしても大丈夫です。
+  </footer>
+</main>
+
+<script>
+(function () {
+  var VIDEO_ID = '7EuTPTVpuNI';
+  var SEG = 12;            // 1段落あたりの秒数
+  var TOTAL = 96;          // 同期する長さ（12秒 × 8段落）
+  var POLL_MS = 200;
+
+  var viewport = document.getElementById('viewport');
+  var paras = Array.prototype.slice.call(document.querySelectorAll('#article p'));
+  var playBtn = document.getElementById('playBtn');
+  var restartBtn = document.getElementById('restartBtn');
+  var freeBtn = document.getElementById('freeBtn');
+  var returnBtn = document.getElementById('returnBtn');
+  var progressWrap = document.getElementById('progressWrap');
+  var progress = document.getElementById('progress');
+  var bar = document.getElementById('bar');
+  var timeLabel = document.getElementById('timeLabel');
+  var paraLabel = document.getElementById('paraLabel');
+  var statusEl = document.getElementById('status');
+  var fallback = document.getElementById('playerFallback');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  paras.forEach(function (p) {
+    var d = document.createElement('span');
+    d.className = 'dot';
+    d.style.left = (+p.dataset.start / TOTAL * 100) + '%';
+    progress.appendChild(d);
+  });
+
+  var player = null;
+  var ready = false;
+  var playing = false;
+  var buffering = false;
+  var free = false;
+  var userHold = false;
+  var done = false;
+  var currentIndex = -1;
+  var lastTime = 0;
+
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s));
+    return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  }
+  function setStatus(msg, cls) {
+    statusEl.textContent = msg || '';
+    statusEl.className = 'status' + (cls ? ' ' + cls : '');
+  }
+  function indexAt(t) {
+    if (t >= TOTAL) return paras.length - 1;
+    return Math.min(paras.length - 1, Math.floor(t / SEG));
+  }
+  function scrollToPara(i, smooth) {
+    var p = paras[i];
+    var target = p.offsetTop - viewport.clientHeight * 0.4;
+    viewport.scrollTo({ top: target, behavior: (smooth && !reduced) ? 'smooth' : 'auto' });
+  }
+
+  function render(t) {
+    lastTime = t;
+    var clamped = Math.min(t, TOTAL);
+    bar.style.width = (clamped / TOTAL * 100) + '%';
+    timeLabel.textContent = fmt(clamped) + ' / ' + fmt(TOTAL);
+    progressWrap.setAttribute('aria-valuenow', String(Math.round(clamped)));
+
+    var nowDone = t >= TOTAL;
+    if (nowDone !== done) {
+      done = nowDone;
+      document.body.classList.toggle('done', done);
+      if (done) {
+        setStatus('読了しました。音楽はそのまま流れています。', 'done');
+        playBtn.textContent = '↺ もう一度読む';
+      } else if (!buffering) {
+        setStatus('');
+      }
+    }
+
+    var idx = indexAt(t);
+    paraLabel.textContent = done ? '読了' : '段落 ' + (idx + 1) + ' / ' + paras.length;
+
+    if (!free && !done) {
+      paras.forEach(function (p, i) {
+        p.classList.toggle('active', i === idx);
+        p.classList.toggle('past', i < idx);
+      });
+    } else {
+      paras.forEach(function (p) { p.classList.remove('active', 'past'); });
+    }
+
+    if (idx !== currentIndex) {
+      var first = currentIndex === -1;
+      currentIndex = idx;
+      if (playing && !free && !userHold && !done) scrollToPara(idx, !first);
+    }
+  }
+
+  function poll() {
+    if (ready && player && player.getCurrentTime) {
+      try { render(player.getCurrentTime() || 0); } catch (e) { /* プレーヤー準備中 */ }
+    }
+  }
+  setInterval(poll, POLL_MS);
+
+  function updatePlayBtn() {
+    if (done && !playing) { playBtn.textContent = '↺ もう一度読む'; return; }
+    if (buffering) { playBtn.textContent = '読み込み中…'; return; }
+    playBtn.textContent = playing ? '❚❚ 一時停止'
+      : (lastTime > 0.5 && lastTime < TOTAL ? '▶ 続きから読む' : '▶ 音楽と一緒に読む');
+  }
+
+  window.onYouTubeIframeAPIReady = function () {
+    player = new YT.Player('player', {
+      videoId: VIDEO_ID,
+      playerVars: {
+        playsinline: 1,
+        rel: 0,
+        origin: window.location.origin
+      },
+      events: {
+        onReady: function () {
+          ready = true;
+          fallback.style.display = 'none';
+          playBtn.disabled = false;
+          restartBtn.disabled = false;
+          render(0);
+          updatePlayBtn();
+        },
+        onStateChange: function (e) {
+          // -1 未開始 / 0 終了 / 1 再生中 / 2 一時停止 / 3 バッファリング / 5 キュー済み
+          playing = e.data === YT.PlayerState.PLAYING;
+          var wasBuffering = buffering;
+          buffering = e.data === YT.PlayerState.BUFFERING;
+          if (buffering) {
+            setStatus('バッファリング中… 同期は止まっています。再生が再開すると続きから進みます。');
+          } else if (wasBuffering && !done) {
+            setStatus('');
+          }
+          if (e.data === YT.PlayerState.ENDED) {
+            render(TOTAL);
+          }
+          if (playing && !free && !userHold && !done) {
+            scrollToPara(indexAt(lastTime), true);
+          }
+          updatePlayBtn();
+          poll();
+        },
+        onError: function (e) {
+          fallback.style.display = 'flex';
+          fallback.innerHTML = '<span>動画を再生できませんでした（エラーコード: ' + e.data + '）。<br>' +
+            'この動画は埋め込み再生が許可されていない可能性があります。</span>' +
+            '<a href="https://www.youtube.com/watch?v=' + VIDEO_ID + '" target="_blank" rel="noopener">YouTubeで開く</a>';
+          setStatus('再生エラー（コード: ' + e.data + '）。埋め込み不可の可能性があります。', 'error');
+          playBtn.disabled = true;
+          restartBtn.disabled = true;
+        }
+      }
+    });
+  };
+
+  var tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+
+  // API自体が読み込めない環境向けの案内
+  setTimeout(function () {
+    if (!ready) {
+      fallback.innerHTML = '<span>プレーヤーを読み込めませんでした。<br>通信環境を確認して、ページを再読み込みしてみてください。</span>' +
+        '<a href="https://www.youtube.com/watch?v=' + VIDEO_ID + '" target="_blank" rel="noopener">YouTubeで曲を開く</a>';
+    }
+  }, 12000);
+
+  function seekAndPlay(t) {
+    if (!ready) return;
+    userHold = false;
+    returnBtn.classList.remove('show');
+    player.seekTo(t, true);
+    player.playVideo();
+    currentIndex = -1;
+    render(t);
+    if (!free) scrollToPara(indexAt(t), true);
+  }
+
+  playBtn.addEventListener('click', function () {
+    if (!ready) return;
+    if (playing || buffering) {
+      player.pauseVideo();
+    } else if (done || lastTime >= TOTAL) {
+      seekAndPlay(0);
+    } else {
+      userHold = false;
+      returnBtn.classList.remove('show');
+      player.playVideo();
+    }
+  });
+
+  restartBtn.addEventListener('click', function () { seekAndPlay(0); });
+
+  freeBtn.addEventListener('click', function () {
+    free = !free;
+    document.body.classList.toggle('free', free);
+    freeBtn.classList.toggle('on', free);
+    freeBtn.textContent = free ? '音楽に合わせて読む' : '自分のペースで読む';
+    if (!free) {
+      userHold = false;
+      returnBtn.classList.remove('show');
+      currentIndex = -1;
+      if (!done) scrollToPara(indexAt(lastTime), true);
+    }
+    render(lastTime);
+  });
+
+  progressWrap.addEventListener('click', function (e) {
+    if (!ready) return;
+    var r = progress.getBoundingClientRect();
+    var t = Math.max(0, Math.min(TOTAL - 0.01, (e.clientX - r.left) / r.width * TOTAL));
+    if (playing || buffering) {
+      seekAndPlay(t);
+    } else {
+      userHold = false;
+      returnBtn.classList.remove('show');
+      player.seekTo(t, true);
+      currentIndex = -1;
+      render(t);
+      if (!free) scrollToPara(indexAt(t), true);
+    }
+  });
+  progressWrap.addEventListener('keydown', function (e) {
+    if (!ready) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      var t = Math.max(0, Math.min(TOTAL - 0.01, lastTime + (e.key === 'ArrowRight' ? SEG : -SEG)));
+      player.seekTo(t, true);
+      currentIndex = -1;
+      render(t);
+      if (!free) scrollToPara(indexAt(t), true);
+    }
+  });
+
+  paras.forEach(function (p) {
+    p.addEventListener('click', function () {
+      if (!ready) return;
+      seekAndPlay(+p.dataset.start + 0.01);
+    });
+  });
+
+  ['wheel', 'touchmove'].forEach(function (ev) {
+    viewport.addEventListener(ev, function () {
+      if (playing && !free && !done) {
+        userHold = true;
+        returnBtn.classList.add('show');
+      }
+    }, { passive: true });
+  });
+
+  returnBtn.addEventListener('click', function () {
+    userHold = false;
+    returnBtn.classList.remove('show');
+    scrollToPara(indexAt(lastTime), true);
+  });
+
+  render(0);
+})();
+</script>
+</body>
+</html>
