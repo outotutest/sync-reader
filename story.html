@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>荒らしのせいで無関係な人物が大量に登場してしまった魔法少女まどか☆マギカの二次創作小説</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #f4f2ee;
+    color: #111;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button { font: inherit; cursor: pointer; min-height: 2.25rem; }
+  .app {
+    height: 100dvh;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 10px 14px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .toprow {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .02em;
+  }
+  .song { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .song .note { color: #d6336c; }
+  .counter { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .counter b { font-size: 17px; }
+
+  .player-wrap {
+    position: relative;
+    width: min(680px, 100%, calc(33dvh * 16 / 9));
+    min-width: min(320px, 100%);
+    aspect-ratio: 16 / 9;
+    margin: 0 auto;
+    background: #111;
+    border: 3px solid #111;
+    box-shadow: 6px 6px 0 #111;
+    flex: none;
+  }
+  .player-wrap iframe, .player-wrap #player {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block;
+  }
+  .player-fallback {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 14px; text-align: center; padding: 16px;
+  }
+  .status {
+    position: absolute; left: 10px; bottom: 10px; z-index: 3;
+    background: rgba(17,17,17,.85); color: #fff;
+    font-size: 12.5px; font-weight: 700;
+    padding: 5px 11px; border-radius: 999px;
+    opacity: 0; transition: opacity .25s; pointer-events: none;
+  }
+  .status.show { opacity: 1; }
+
+  .stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #fff;
+    border: 3px solid #111;
+    box-shadow: 6px 6px 0 #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(10px, 2.5dvh, 28px) clamp(14px, 4vw, 40px);
+    overflow: hidden;
+    text-align: center;
+  }
+  .stage.manual { cursor: pointer; }
+  .block { max-width: 100%; }
+  .block.enter { animation: enter .45s cubic-bezier(.2,.9,.25,1) both; }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(14px) scale(.985); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .block.enter { animation: none; }
+    .status { transition: none; }
+  }
+  .entry + .entry { margin-top: clamp(10px, 2.6dvh, 26px); }
+  .name {
+    font-size: clamp(14px, min(2.6vw, 2.4dvh), 21px);
+    font-weight: 800;
+    letter-spacing: .06em;
+    margin-bottom: .18em;
+  }
+  .name::after {
+    content: ""; display: block; width: 34px; height: 4px;
+    background: #d6336c; margin: 6px auto 0; border-radius: 2px;
+  }
+  .line {
+    font-size: clamp(22px, min(5.6vw, 4.6dvh), 42px);
+    font-weight: 900;
+    line-height: 1.35;
+    letter-spacing: .01em;
+    overflow-wrap: anywhere;
+  }
+  .block.single .line { font-size: clamp(30px, min(7.6vw, 6.4dvh), 56px); }
+  .block.long { text-align: left; max-width: 36em; }
+  .block.long .name { text-align: center; }
+  .block.long .line {
+    font-size: clamp(17px, min(4.1vw, 3.2dvh), 29px);
+    font-weight: 800;
+    line-height: 1.75;
+  }
+  .block.title .tline {
+    font-size: clamp(20px, min(7.2vw, 5dvh), 54px);
+    font-weight: 900;
+    line-height: 1.3;
+  }
+  .block.title .tline.small { font-size: clamp(17px, min(5vw, 3.8dvh), 38px); }
+  .block.title .star { color: #d6336c; }
+  .block.chapter .chap-sub {
+    font-size: clamp(20px, 4.6vw, 32px); font-weight: 800; letter-spacing: .35em; text-indent: .35em;
+  }
+  .block.chapter .chap-main {
+    font-size: clamp(36px, min(10vw, 8dvh), 76px); font-weight: 900; line-height: 1.3; margin-top: .1em;
+  }
+  .block.note .line { font-size: clamp(22px, min(5.6vw, 5dvh), 40px); font-weight: 800; }
+  .finished-badge {
+    position: absolute; top: 14px; right: 14px;
+    background: #111; color: #fff; font-weight: 900; font-size: 14px;
+    padding: 6px 14px; border-radius: 999px; letter-spacing: .2em; text-indent: .2em;
+    opacity: 0; transform: scale(.8); transition: opacity .3s, transform .3s;
+  }
+  .finished-badge.show { opacity: 1; transform: none; }
+  .tap-hint {
+    position: absolute; bottom: 10px; left: 0; right: 0;
+    font-size: 12px; font-weight: 700; color: #8a8578;
+    opacity: 0; transition: opacity .3s; pointer-events: none;
+  }
+  .stage.manual .tap-hint { opacity: 1; }
+
+  .controls { flex: none; display: flex; flex-direction: column; gap: 8px; }
+  .progress-row { display: flex; align-items: center; gap: 10px; }
+  .time { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar {
+    position: relative; flex: 1; height: 36px;
+    display: flex; align-items: center; cursor: pointer; touch-action: none;
+  }
+  .bar-track { position: relative; width: 100%; height: 8px; background: #ddd6c9; border-radius: 4px; }
+  .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #d6336c; border-radius: 4px; }
+  .bar-tick { position: absolute; top: -3px; width: 2px; height: 14px; background: #111; opacity: .35; border-radius: 1px; }
+  .bar-knob {
+    position: absolute; top: 50%; left: 0%; width: 20px; height: 20px;
+    background: #fff; border: 3px solid #111; border-radius: 50%;
+    transform: translate(-50%, -50%); pointer-events: none;
+  }
+  .btn-row { display: flex; gap: 8px; align-items: stretch; }
+  .btn {
+    border: 3px solid #111; background: #fff; color: #111;
+    font-weight: 900; font-size: 15px;
+    padding: 9px 16px; border-radius: 12px;
+    box-shadow: 3px 3px 0 #111;
+    transition: transform .08s, box-shadow .08s, background .15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 #111; }
+  .btn.primary { background: #111; color: #fff; flex: 1; font-size: 17px; padding: 12px 16px; }
+  .btn.primary:hover { background: #d6336c; border-color: #111; }
+  .btn.toggle[aria-pressed="true"] { background: #ffd9e6; }
+  .btn:disabled { opacity: .35; cursor: default; box-shadow: 3px 3px 0 #111; transform: none; }
+  .nav-btns { display: none; gap: 8px; }
+  .nav-btns.show { display: flex; }
+  .mode-note { font-size: 12px; font-weight: 700; color: #6f6a5e; text-align: center; min-height: 1em; }
+  @media (max-width: 560px) {
+    .btn { font-size: 13.5px; padding: 9px 11px; }
+    .btn.primary { font-size: 16px; }
+    .song { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="toprow">
+    <div class="song"><span class="note">♪</span> ClariS『コネクト』-reformare-</div>
+    <div class="counter"><b id="counterNow">1</b> / 17</div>
+  </div>
+
+  <div class="player-wrap">
+    <div class="player-fallback" id="playerFallback">プレーヤーを読み込んでいます…</div>
+    <div id="player"></div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <main class="stage" id="stage" aria-live="polite">
+    <div class="finished-badge" id="finishedBadge">読了</div>
+    <div class="block" id="block"></div>
+    <div class="tap-hint">タップで次へ</div>
+  </main>
+
+  <div class="controls">
+    <div class="progress-row">
+      <span class="time" id="timeNow">0:00</span>
+      <div class="bar" id="bar" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0" aria-valuemax="113" aria-valuenow="0">
+        <div class="bar-track" id="barTrack">
+          <div class="bar-fill" id="barFill"></div>
+          <div class="bar-knob" id="barKnob"></div>
+        </div>
+      </div>
+      <span class="time">1:53</span>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" id="playBtn" type="button">▶ 音楽と一緒に読む</button>
+      <button class="btn" id="restartBtn" type="button" aria-label="最初から">↺ 最初から</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn toggle" id="modeBtn" type="button" aria-pressed="false" style="flex:1">自分のペースで読む</button>
+      <div class="nav-btns" id="navBtns">
+        <button class="btn" id="prevBtn" type="button">← 前へ</button>
+        <button class="btn" id="nextBtn" type="button">次へ →</button>
+      </div>
+    </div>
+    <div class="mode-note" id="modeNote"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var END = 112.5;
+  var BLOCKS = [
+    { start: 0,    kind: "title", lines: ["荒らしのせいで", "無関係な人物が", "大量に登場してしまった", "魔法少女まどか☆マギカ", "の二次創作小説"] },
+    { start: 8,    entries: [["鹿目まどか", "「おはようほむらちゃん」"], ["暁美ほむら", "「ええ。おはよう」"], ["巴マミ", "「二人とも。おはよう」"]] },
+    { start: 15,   entries: [["両津勘吉", "「金儲けか！？」"], ["カービィ", "「ぽよ？」"], ["ダレノガレ明美", "「タメ口やめな～」"]] },
+    { start: 22,   entries: [["涼宮ハルヒ", "「憂鬱になってきたわ！」"]] },
+    { start: 26,   entries: [["ハリソン山中", "「地面師たちです」"]] },
+    { start: 30,   entries: [["SMAP全員", "「「「「「下痢」」」」」"], ["朝青龍", "「君消す♡」"], ["松本人志", "「浜田雅功」"]] },
+    { start: 37,   kind: "long", entries: [["昭和天皇", "「燃れども朕は時運の趨く所、耐え難きを耐え忍び難きを忍び以て万世の為に太平を開かんと欲す。しかし、時世の移り変わりはやむを得ないところで、耐え難きを耐え、忍び難きを忍んで、将来のために平和を実現しようと思う」"]] },
+    { start: 55,   kind: "note", entries: [[null, "（玉音放送より抜粋）"]] },
+    { start: 58,   kind: "chapter", lines: ["第二章", "キメラアント編"] },
+    { start: 62,   entries: [["鹿目まどか", "「んー！これ美味しい！」"], ["美樹さやか", "「でしょでしょー？」"], ["佐倉杏子", "「あたしにも食わせろよ」"]] },
+    { start: 69,   entries: [["所ジョージの元カノ", "「OS-1、彼もよく飲んでた」"]] },
+    { start: 73,   entries: [["冷笑する黒ひげ", "「ゼハw」"]] },
+    { start: 76.5, entries: [["八尺様", "「ぽっ、ぽっ、ぽっ」"], ["怪鳥", "「キョエアアーーー！！」"], ["ヌンチャク", "「ビュンビュンヒョワッ」"]] },
+    { start: 82.5, entries: [["SMAP全員（香取慎吾除く）", "「「「「？」」」」"], ["空気階段", "「火事」"], ["大学お笑い", "「メタネタ」"]] },
+    { start: 88.5, kind: "long", entries: [["フワちゃん", "「今回の件で、やす子さんの心を深く傷つけてしまったことを深刻に自覚し、自分のしたことを心から反省します。なお投稿当時Aマッソの加納さんとトンツカタンの森本さんと旅行中でしたが、この2人は本件の投稿については関わっておりません。」"]] },
+    { start: 104.5, entries: [["俺", "「フワちゃんの公式Xより引用」"]] },
+    { start: 108.5, entries: [["みんな", "「って、なんで俺くんが！？」"]] }
+  ];
+
+  var stage = document.getElementById("stage");
+  var blockEl = document.getElementById("block");
+  var counterNow = document.getElementById("counterNow");
+  var finishedBadge = document.getElementById("finishedBadge");
+  var statusEl = document.getElementById("status");
+  var playBtn = document.getElementById("playBtn");
+  var restartBtn = document.getElementById("restartBtn");
+  var modeBtn = document.getElementById("modeBtn");
+  var navBtns = document.getElementById("navBtns");
+  var prevBtn = document.getElementById("prevBtn");
+  var nextBtn = document.getElementById("nextBtn");
+  var modeNote = document.getElementById("modeNote");
+  var bar = document.getElementById("bar");
+  var barTrack = document.getElementById("barTrack");
+  var barFill = document.getElementById("barFill");
+  var barKnob = document.getElementById("barKnob");
+  var timeNow = document.getElementById("timeNow");
+  var playerFallback = document.getElementById("playerFallback");
+
+  var current = -1;
+  var manual = false;
+  var started = false;
+  var playing = false;
+  var finished = false;
+  var player = null;
+  var playerReady = false;
+  var wantPlay = false;
+  var scrubbing = false;
+
+  // ticks at block starts
+  BLOCKS.forEach(function (b) {
+    if (b.start === 0) return;
+    var t = document.createElement("div");
+    t.className = "bar-tick";
+    t.style.left = (b.start / END * 100) + "%";
+    barTrack.appendChild(t);
+  });
+
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function renderBlock(i) {
+    var b = BLOCKS[i];
+    var html = "";
+    if (b.kind === "title") {
+      html = b.lines.map(function (l, idx) {
+        var cls = "tline" + (idx === 4 ? " small" : "");
+        return '<div class="' + cls + '">' + esc(l).replace("☆", '<span class="star">☆</span>') + "</div>";
+      }).join("");
+    } else if (b.kind === "chapter") {
+      html = '<div class="chap-sub">' + esc(b.lines[0]) + '</div><div class="chap-main">' + esc(b.lines[1]) + "</div>";
+    } else {
+      html = b.entries.map(function (e) {
+        return '<div class="entry">' +
+          (e[0] ? '<div class="name">' + esc(e[0]) + "</div>" : "") +
+          '<div class="line">' + esc(e[1]) + "</div></div>";
+      }).join("");
+    }
+    blockEl.className = "block" +
+      (b.kind ? " " + b.kind : "") +
+      (b.entries && b.entries.length === 1 && b.kind !== "long" && b.kind !== "note" ? " single" : "");
+    blockEl.innerHTML = html;
+    blockEl.classList.remove("enter");
+    void blockEl.offsetWidth;
+    blockEl.classList.add("enter");
+    counterNow.textContent = String(i + 1);
+    prevBtn.disabled = i <= 0;
+    nextBtn.disabled = i >= BLOCKS.length - 1;
+  }
+
+  function showBlock(i) {
+    i = Math.max(0, Math.min(BLOCKS.length - 1, i));
+    if (i === current) return;
+    current = i;
+    renderBlock(i);
+  }
+
+  function indexForTime(t) {
+    var idx = 0;
+    for (var i = 0; i < BLOCKS.length; i++) {
+      if (t >= BLOCKS[i].start) idx = i;
+    }
+    return idx;
+  }
+
+  function fmt(t) {
+    t = Math.max(0, Math.floor(t));
+    return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2);
+  }
+
+  function setProgress(t) {
+    var clamped = Math.min(t, END);
+    var pct = clamped / END * 100;
+    barFill.style.width = pct + "%";
+    barKnob.style.left = pct + "%";
+    timeNow.textContent = fmt(clamped);
+    bar.setAttribute("aria-valuenow", String(Math.round(clamped)));
+  }
+
+  function setStatus(text) {
+    if (text) {
+      statusEl.textContent = text;
+      statusEl.classList.add("show");
+    } else {
+      statusEl.classList.remove("show");
+    }
+  }
+
+  function setFinished(v) {
+    finished = v;
+    finishedBadge.classList.toggle("show", v);
+    if (v) modeNote.textContent = "読了。音楽はそのまま流れています。";
+    else if (!manual) modeNote.textContent = "";
+  }
+
+  function syncToTime(t) {
+    setProgress(t);
+    if (manual) return;
+    if (t >= END) {
+      showBlock(BLOCKS.length - 1);
+      if (!finished) setFinished(true);
+    } else {
+      if (finished) setFinished(false);
+      showBlock(indexForTime(t));
+    }
+  }
+
+  function updatePlayBtn() {
+    if (!started) playBtn.innerHTML = "▶ 音楽と一緒に読む";
+    else if (playing) playBtn.innerHTML = "⏸ 一時停止";
+    else playBtn.innerHTML = "▶ 再開";
+  }
+
+  // ---- YouTube IFrame API ----
+  window.onYouTubeIframeAPIReady = function () {
+    player = new YT.Player("player", {
+      videoId: "7EuTPTVpuNI",
+      playerVars: {
+        playsinline: 1,
+        rel: 0,
+        origin: location.origin
+      },
+      events: {
+        onReady: function () {
+          playerReady = true;
+          playerFallback.style.display = "none";
+          if (wantPlay) { wantPlay = false; player.playVideo(); }
+        },
+        onStateChange: function (e) {
+          if (e.data === YT.PlayerState.PLAYING) {
+            playing = true; started = true; setStatus("");
+          } else if (e.data === YT.PlayerState.PAUSED) {
+            playing = false; setStatus("一時停止中");
+          } else if (e.data === YT.PlayerState.BUFFERING) {
+            setStatus("読み込み中…");
+          } else if (e.data === YT.PlayerState.ENDED) {
+            playing = false; setStatus("再生が終わりました");
+          }
+          updatePlayBtn();
+        },
+        onError: function () {
+          setStatus("プレーヤーでエラーが発生しました");
+          modeNote.textContent = "音楽を再生できませんでした。「自分のペースで読む」では読み進められます。";
+        }
+      }
+    });
+  };
+
+  var tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+
+  setTimeout(function () {
+    if (!playerReady) {
+      playerFallback.textContent = "プレーヤーを読み込めませんでした。通信環境を確認するか、「自分のペースで読む」でお読みください。";
+    }
+  }, 9000);
+
+  setInterval(function () {
+    if (playerReady && player && player.getCurrentTime && !scrubbing) {
+      syncToTime(player.getCurrentTime() || 0);
+    }
+  }, 175);
+
+  // ---- Controls ----
+  playBtn.addEventListener("click", function () {
+    if (!playerReady || !player) {
+      wantPlay = true;
+      started = true;
+      setStatus("読み込み中…");
+      updatePlayBtn();
+      return;
+    }
+    if (playing) player.pauseVideo();
+    else player.playVideo();
+  });
+
+  restartBtn.addEventListener("click", function () {
+    setFinished(false);
+    if (manual) showBlock(0);
+    if (playerReady && player) {
+      player.seekTo(0, true);
+      player.playVideo();
+      syncToTime(0);
+    } else {
+      showBlock(0);
+      setProgress(0);
+    }
+  });
+
+  modeBtn.addEventListener("click", function () {
+    manual = !manual;
+    modeBtn.setAttribute("aria-pressed", String(manual));
+    navBtns.classList.toggle("show", manual);
+    stage.classList.toggle("manual", manual);
+    if (manual) {
+      modeNote.textContent = "タップか「次へ」で進みます。音楽は流れ続けます。";
+    } else {
+      modeNote.textContent = "";
+      if (playerReady && player && player.getCurrentTime) {
+        syncToTime(player.getCurrentTime() || 0);
+      }
+    }
+  });
+
+  prevBtn.addEventListener("click", function () { if (manual) showBlock(current - 1); });
+  nextBtn.addEventListener("click", function () { if (manual) showBlock(current + 1); });
+  stage.addEventListener("click", function () {
+    if (manual) showBlock(current + 1);
+  });
+
+  // ---- Progress bar seek ----
+  function seekFromEvent(e) {
+    var rect = barTrack.getBoundingClientRect();
+    var ratio = (e.clientX - rect.left) / rect.width;
+    ratio = Math.max(0, Math.min(1, ratio));
+    var t = ratio * END;
+    setProgress(t);
+    if (!manual) {
+      if (t >= END) { showBlock(BLOCKS.length - 1); setFinished(true); }
+      else { setFinished(false); showBlock(indexForTime(t)); }
+    }
+    return t;
+  }
+  bar.addEventListener("pointerdown", function (e) {
+    scrubbing = true;
+    bar.setPointerCapture(e.pointerId);
+    seekFromEvent(e);
+  });
+  bar.addEventListener("pointermove", function (e) {
+    if (scrubbing) seekFromEvent(e);
+  });
+  bar.addEventListener("pointerup", function (e) {
+    if (!scrubbing) return;
+    scrubbing = false;
+    var t = seekFromEvent(e);
+    if (playerReady && player) {
+      player.seekTo(t, true);
+      if (!started) { started = true; }
+    }
+  });
+  bar.addEventListener("keydown", function (e) {
+    var t = null;
+    var now = playerReady && player && player.getCurrentTime ? player.getCurrentTime() : (current >= 0 ? BLOCKS[current].start : 0);
+    if (e.key === "ArrowRight") t = Math.min(END, now + 5);
+    else if (e.key === "ArrowLeft") t = Math.max(0, now - 5);
+    if (t === null) return;
+    e.preventDefault();
+    setProgress(t);
+    if (!manual) { setFinished(t >= END); showBlock(indexForTime(t)); }
+    if (playerReady && player) player.seekTo(t, true);
+  });
+
+  showBlock(0);
+  setProgress(0);
+  updatePlayBtn();
+})();
+</script>
+</body>
+</html>
