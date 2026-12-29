@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜の読書は、音楽の速度で</title>
+<meta name="description" content="音楽に合わせて読み進める、約80秒のサンプル記事。段落ごとにハイライトと自動スクロールが音楽と同期します。">
+<meta property="og:title" content="夜の読書は、音楽の速度で">
+<meta property="og:description" content="音楽に合わせて読み進める、約80秒のサンプル記事。">
+<meta property="og:type" content="article">
+<style>
+body{margin:0;padding:20px 14px 36px;background:#f4efe6;--hatch-widget-text:#26221c;--hatch-widget-muted:#7a7264;--hatch-widget-surface:#fffdf8;--hatch-widget-border:#e3dac8}
+main{max-width:760px;margin:0 auto}
+</style>
+</head>
+<body>
+<main>
+<style>
+*{box-sizing:border-box}
+#syncReader{--ink:var(--hatch-widget-text,#222);--muted:var(--hatch-widget-muted,#777);--surface:var(--hatch-widget-surface,#fff);--border:var(--hatch-widget-border,#ddd);--accent:#b7791f;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+#syncReader .head{padding:22px 22px 14px;text-align:center}
+#syncReader .kicker{font-size:11px;letter-spacing:.22em;color:var(--accent);font-weight:700}
+#syncReader h1{margin:8px 0 6px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(22px,5vw,30px);line-height:1.4;font-weight:600}
+#syncReader .sub{color:var(--muted);font-size:13px}
+#syncReader .controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px 16px 12px}
+#syncReader button{appearance:none;border:1px solid var(--border);background:transparent;color:var(--ink);border-radius:999px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer}
+#syncReader button.primary{background:var(--accent);border-color:var(--accent);color:#fff;padding:10px 22px}
+#syncReader button.on{background:var(--ink);color:var(--surface)}
+#syncReader .progressWrap{margin:0 22px;height:22px;display:flex;align-items:center;cursor:pointer}
+#syncReader .progress{position:relative;width:100%;height:5px;border-radius:99px;background:var(--border)}
+#syncReader .bar{position:absolute;inset:0 auto 0 0;width:0%;border-radius:99px;background:var(--accent)}
+#syncReader .dot{position:absolute;top:50%;width:7px;height:7px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);transform:translate(-50%,-50%)}
+#syncReader .time{text-align:center;color:var(--muted);font-size:12px;padding-bottom:8px;font-variant-numeric:tabular-nums}
+#syncReader .viewportWrap{position:relative}
+#syncReader .viewport{height:min(58vh,480px);overflow-y:auto;padding:0 26px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#syncReader .viewport::-webkit-scrollbar{display:none}
+#syncReader .spacer{height:38%}
+#syncReader article{max-width:620px;margin:0 auto;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:18px;line-height:2.05}
+#syncReader article p{margin:0 0 1.6em;opacity:.22;transition:opacity .9s ease,transform .9s ease;transform:translateY(4px)}
+#syncReader article p.past{opacity:.45;transform:none}
+#syncReader article p.active{opacity:1;transform:none}
+#syncReader.free article p{opacity:1;transform:none}
+#syncReader .returnBtn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--ink);color:var(--surface);box-shadow:0 6px 24px rgba(0,0,0,.25);display:none;white-space:nowrap}
+#syncReader .returnBtn.show{display:block}
+#syncReader .foot{padding:12px 22px 18px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7;border-top:1px solid var(--border)}
+</style>
+<div id="syncReader">
+  <div class="head">
+    <div class="kicker">SAMPLE ARTICLE</div>
+    <h1>夜の読書は、音楽の速度で</h1>
+    <div class="sub">音楽に合わせて読み進めるサンプル記事 ・ 約80秒</div>
+  </div>
+  <div class="controls">
+    <button type="button" class="primary" id="playBtn">▶ 音楽と一緒に読む</button>
+    <button type="button" id="restartBtn">最初から</button>
+    <button type="button" id="freeBtn">自分のペースで読む</button>
+  </div>
+  <div class="progressWrap" id="progressWrap" aria-label="再生位置"><div class="progress"><div class="bar" id="bar"></div></div></div>
+  <div class="time" id="timeLabel">0:00 / 1:20</div>
+  <div class="viewportWrap">
+    <div class="viewport" id="viewport">
+      <div class="spacer"></div>
+      <article id="article">
+        <p data-start="0" data-end="10">音楽が流れはじめると、文章にも呼吸が生まれる。急いで結論へ向かうのではなく、一行ごとに立ち止まり、言葉の余韻を味わう時間ができる。</p>
+        <p data-start="10" data-end="20">私たちは普段、情報を拾うために読む。見出しを追い、要点を探し、画面を速く滑らせていく。それは便利だけれど、少し息苦しい読み方でもある。</p>
+        <p data-start="20" data-end="30">けれど、音楽に合わせて読むと、視線は自然に緩やかになる。次の段落が光るまでの数秒が、考えを深めるための小さな休符になる。</p>
+        <p data-start="30" data-end="40">大切なのは、読者を縛ることではない。音楽は命令ではなく、道しるべだ。少し先を歩きながら、ときどき振り返って、ついてきているか確かめる。</p>
+        <p data-start="40" data-end="50">読みたい人は、先へ進んでもいい。立ち止まりたい人は、その場に留まってもいい。戻りたくなれば、音楽の流れている場所へ帰ってこられる。</p>
+        <p data-start="50" data-end="60">そんな自由があるからこそ、読者は安心してペースを預けられる。強制されない速度は、やがて自分の呼吸と重なっていく。</p>
+        <p data-start="60" data-end="70">記事の終わりが近づくと、音楽も静かになる。最後の一文を読み終える頃、画面の向こうに、少しだけ夜の静けさが残っている。</p>
+        <p data-start="70" data-end="80">読むことは、時間を過ごすことだ。その時間をどう流すかまで設計できたとき、ウェブの文章は、もう少し豊かになるのかもしれない。</p>
+      </article>
+      <div class="spacer"></div>
+    </div>
+    <button type="button" class="returnBtn" id="returnBtn">音楽の位置に戻る</button>
+  </div>
+  <div class="foot">段落ごとに10秒ずつ、音楽と同期してハイライトと自動スクロールが進みます。<br>途中で自分でスクロールしても大丈夫です。</div>
+</div>
+<script>
+(function(){
+  const DUR=80;
+  const root=document.getElementById('syncReader');
+  const viewport=document.getElementById('viewport');
+  const paras=[...root.querySelectorAll('article p')];
+  const playBtn=document.getElementById('playBtn');
+  const freeBtn=document.getElementById('freeBtn');
+  const returnBtn=document.getElementById('returnBtn');
+  const bar=document.getElementById('bar');
+  const timeLabel=document.getElementById('timeLabel');
+  const progress=document.querySelector('#syncReader .progress');
+  paras.forEach(p=>{const d=document.createElement('span');d.className='dot';d.style.left=(+p.dataset.start/DUR*100)+'%';progress.appendChild(d);});
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let ctx=null,master=null,sources=[],playing=false,free=false,userHold=false;
+  let offset=0,startedAt=0,raf=null,finished=false;
+
+  // Am - F - C - G ... のコード進行。各段落10秒に1コード。
+  const chords=[
+    [110,220,261.63,329.63],[87.31,174.61,220,261.63],
+    [130.81,261.63,329.63,392],[98,196,246.94,293.66],
+    [110,220,261.63,329.63],[87.31,174.61,220,261.63],
+    [130.81,261.63,329.63,392],[110,220,261.63,329.63]
+  ];
+  function ensureAudio(){
+    if(ctx) return;
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain(); master.gain.value=.8;
+    const delay=ctx.createDelay(1); delay.delayTime.value=.38;
+    const fb=ctx.createGain(); fb.gain.value=.28;
+    const wet=ctx.createGain(); wet.gain.value=.22;
+    master.connect(ctx.destination);
+    master.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(ctx.destination);
+  }
+  function note(freq,at,dur,vol,type){
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0,at);
+    g.gain.linearRampToValueAtTime(vol,at+.06);
+    g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+    o.connect(g); g.connect(master); o.start(at); o.stop(at+dur+.1);
+    sources.push(o);
+  }
+  function schedule(from){
+    stopSources();
+    const now=ctx.currentTime+.05;
+    chords.forEach((chord,i)=>{
+      const segStart=i*10;
+      const events=[
+        [0,chord[0],9,.16,'triangle'],
+        [0,chord[1],5,.10],[2.5,chord[2],5,.10],[5,chord[3],5,.10],[7.5,chord[2]*2,4,.055],
+        [5,chord[1],5,.06]
+      ];
+      events.forEach(([dt,f,dur,vol,type])=>{
+        const t=segStart+dt;
+        if(t>=from) note(f,now+(t-from),dur,vol,type);
+      });
+    });
+    startedAt=now; offset=from;
+  }
+  function stopSources(){sources.forEach(s=>{try{s.stop()}catch(e){}});sources=[];}
+  function nowT(){
+    if(!playing) return offset;
+    return Math.min(DUR,offset+(ctx.currentTime-startedAt));
+  }
+  function fmt(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
+  function activePara(t){return paras.find(p=>t>=+p.dataset.start&&t<+p.dataset.end)||paras[paras.length-1];}
+  function render(){
+    const t=nowT();
+    paras.forEach(p=>{
+      p.classList.toggle('active',!free&&t>=+p.dataset.start&&t<+p.dataset.end);
+      p.classList.toggle('past',!free&&t>=+p.dataset.end);
+    });
+    bar.style.width=(t/DUR*100)+'%';
+    timeLabel.textContent=fmt(t)+' / '+fmt(DUR);
+    if(playing&&!free&&!userHold){
+      const p=activePara(t);
+      const target=p.offsetTop-viewport.clientHeight*.38;
+      viewport.scrollTop=reduced?target:viewport.scrollTop+(target-viewport.scrollTop)*.045;
+    }
+    if(playing&&t>=DUR){finish();return;}
+    if(playing) raf=requestAnimationFrame(render);
+  }
+  function play(from){
+    ensureAudio(); ctx.resume();
+    finished=false; playing=true; userHold=false; returnBtn.classList.remove('show');
+    schedule(from==null?offset:from);
+    playBtn.textContent='❚❚ 一時停止';
+    cancelAnimationFrame(raf); render();
+  }
+  function pause(){
+    offset=nowT(); playing=false; stopSources();
+    playBtn.textContent='▶ 続きから読む';
+    cancelAnimationFrame(raf); render();
+  }
+  function finish(){
+    playing=false; finished=true; offset=DUR; stopSources();
+    root.classList.add('free');
+    playBtn.textContent='↺ もう一度読む';
+    cancelAnimationFrame(raf);
+    paras.forEach(p=>p.classList.remove('active','past'));
+    bar.style.width='100%'; timeLabel.textContent=fmt(DUR)+' / '+fmt(DUR);
+  }
+  playBtn.onclick=()=>{
+    if(playing) pause();
+    else if(finished||offset>=DUR){root.classList.toggle('free',free);play(0);}
+    else play();
+  };
+  document.getElementById('restartBtn').onclick=()=>{root.classList.toggle('free',free);play(0);};
+  freeBtn.onclick=()=>{
+    free=!free;
+    root.classList.toggle('free',free);
+    freeBtn.classList.toggle('on',free);
+    freeBtn.textContent=free?'音楽に合わせて読む':'自分のペースで読む';
+    if(!free){userHold=false;returnBtn.classList.remove('show');}
+    render();
+  };
+  ['wheel','touchmove'].forEach(ev=>viewport.addEventListener(ev,()=>{
+    if(playing&&!free){userHold=true;returnBtn.classList.add('show');}
+  },{passive:true}));
+  returnBtn.onclick=()=>{
+    userHold=false; returnBtn.classList.remove('show');
+    const p=activePara(nowT());
+    viewport.scrollTo({top:p.offsetTop-viewport.clientHeight*.38,behavior:reduced?'auto':'smooth'});
+  };
+  document.getElementById('progressWrap').onclick=e=>{
+    const r=progress.getBoundingClientRect();
+    const t=Math.max(0,Math.min(DUR,(e.clientX-r.left)/r.width*DUR));
+    finished=false; root.classList.toggle('free',free);
+    if(playing) play(t); else {offset=t;render();
+      const p=activePara(t);
+      viewport.scrollTo({top:p.offsetTop-viewport.clientHeight*.38,behavior:reduced?'auto':'smooth'});}
+  };
+  render();
+})();
+</script>
+
+</main>
+</body>
+</html>
